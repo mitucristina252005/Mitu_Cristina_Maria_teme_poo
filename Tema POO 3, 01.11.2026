@@ -1,0 +1,154 @@
+#include <iostream>
+#include <string>
+#include <vector>
+
+using namespace std;
+
+enum Categorie { CASUAL = 1, ELEGANT = 2, SPORT = 3 };
+
+class MagazinHaine {
+private:
+    const int id;
+    string denumire;
+    Categorie categorie;
+    vector<float> preturi;
+
+public:
+    static int nrMagazine;
+
+    MagazinHaine() : id(++nrMagazine) {
+        this->denumire = "Magazin Mic";
+        this->categorie = CASUAL;
+    }
+
+    
+    MagazinHaine(string denumire, Categorie categorie, vector<float> preturi) : id(++nrMagazine) {
+        this->denumire = denumire;
+        this->categorie = categorie;
+        this->preturi = preturi;
+    }
+
+   
+    ~MagazinHaine() {}
+
+    
+    int getId() const { 
+        return this->id; 
+    }
+
+    string getDenumire() const { 
+        return this->denumire; 
+    }
+
+    void setDenumire(string denumireNoua) { 
+        this->denumire = denumireNoua; 
+    }
+
+    Categorie getCategorie() const { 
+        return this->categorie; 
+    }
+
+    void setCategorie(Categorie categorieNoua) { 
+        this->categorie = categorieNoua; 
+    }
+
+    int getNrProduse() const { 
+        return this->preturi.size(); 
+    }
+
+    
+    void adaugaPret(float pret) {
+        if (pret > 0) {
+            this->preturi.resize(this->preturi.size() + 1);
+            this->preturi[this->preturi.size() - 1] = pret;
+        }
+    }
+
+    
+    float operator[](int index) const {
+        if (index >= 0 && index < (int)this->preturi.size()) {
+            return this->preturi[index];
+        }
+        return -1.0;
+    }
+
+    
+    float valoareTotala() const {
+        float suma = 0.0;
+        for (int i = 0; i < (int)this->preturi.size(); i++) {
+            suma += this->preturi[i];
+        }
+        return suma;
+    }
+
+    
+    MagazinHaine operator+(const MagazinHaine& m) const {
+        string numeFuziune = this->denumire + " & " + m.denumire;
+        
+        int n1 = this->preturi.size();
+        int n2 = m.preturi.size();
+        vector<float> preturiUnite(n1 + n2);
+
+        for (int i = 0; i < n1; i++) {
+            preturiUnite[i] = this->preturi[i];
+        }
+        for (int i = 0; i < n2; i++) {
+            preturiUnite[n1 + i] = m.preturi[i];
+        }
+
+        return MagazinHaine(numeFuziune, this->categorie, preturiUnite);
+    }
+
+    
+    bool operator>(const MagazinHaine& m) const {
+        return this->valoareTotala() > m.valoareTotala();
+    }
+
+    
+    void afisare() const {
+        cout << "\nID: " << this->id << " | Magazin: " << this->denumire << " | Categorie: ";
+        if (this->categorie == CASUAL) cout << "Casual";
+        else if (this->categorie == ELEGANT) cout << "Elegant";
+        else cout << "Sport";
+
+        cout << "\nProduse (" << this->preturi.size() << "): ";
+        if (this->preturi.empty()) {
+            cout << "Fara produse in stoc.";
+        } else {
+            for (int i = 0; i < (int)this->preturi.size(); i++) {
+                cout << this->preturi[i] << " lei; ";
+            }
+            cout << "\nValoare totala stoc: " << this->valoareTotala() << " lei";
+        }
+        cout << "\n----------------------------------------\n";
+    }
+};
+
+int MagazinHaine::nrMagazine = 0;
+
+int main() {
+    MagazinHaine m1;
+    m1.afisare();
+
+    
+    vector<float> v1 = { 129.9, 89.9, 249.5 };
+
+    MagazinHaine m2("Desigual", CASUAL, v1);
+    m2.adaugaPret(199.0);
+    m2.afisare();
+
+    vector<float> v2 = { 450.0, 890.0 };
+
+    MagazinHaine m3("Moschino", ELEGANT, v2);
+    m3.afisare();
+    
+    vector<float> v3 = { 50.9, 43.5, 67.0, 21.4, 74.2 };
+
+    MagazinHaine m4("Decathlon", SPORT, v3);
+    m4.adaugaPret(199.0);
+    m4.afisare();
+
+    cout << "\nTotal magazine: " << MagazinHaine::nrMagazine << endl;
+
+    return 0;
+}

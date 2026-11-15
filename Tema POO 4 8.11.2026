@@ -1,0 +1,183 @@
+#include<iostream>
+#include<string>
+
+using namespace std;
+
+enum GenPiesa { COMEDIE = 1, DRAMA = 2, MUSICAL = 3 };
+
+class PiesaTeatru {
+private:
+	const int codPiesa;
+	string titlu;
+	GenPiesa gen;
+	int nrReprezentatii;
+	float* preturiBilete;
+
+public:
+	static int nrPiese;
+
+	PiesaTeatru() : codPiesa(++nrPiese) {
+		this->titlu = "Necunoscut";
+		this->gen = COMEDIE;
+		this->nrReprezentatii = 0;
+		this->preturiBilete = nullptr;
+	}
+
+	PiesaTeatru(int codPiesa, string titlu, GenPiesa gen, int nrReprezentatii, float* preturiBilete) 
+		: codPiesa(codPiesa) {
+		this->titlu = titlu;
+		this->gen = gen;
+		this->nrReprezentatii = nrReprezentatii;
+		this->preturiBilete = new float[nrReprezentatii];
+		for (int i = 0; i < this->nrReprezentatii; i++) {
+			this->preturiBilete[i] = preturiBilete[i];
+		}
+		nrPiese++;
+	}
+
+	PiesaTeatru(const PiesaTeatru& p) : codPiesa(++nrPiese) {
+		this->titlu = p.titlu;
+		this->gen = p.gen;
+		this->nrReprezentatii = p.nrReprezentatii;
+
+		if (p.preturiBilete != nullptr) {
+			this->preturiBilete = new float[p.nrReprezentatii];
+			for (int i = 0; i < p.nrReprezentatii; i++) {
+				this->preturiBilete[i] = p.preturiBilete[i];
+			}
+		}
+		else {
+			this->preturiBilete = nullptr;
+		}
+	}
+
+	void operator=(const PiesaTeatru& p) {
+		this->titlu = p.titlu;
+		this->gen = p.gen;
+		this->nrReprezentatii = p.nrReprezentatii;
+
+		if (this->preturiBilete != nullptr) {
+			delete[] this->preturiBilete;
+			this->preturiBilete = nullptr;
+		}
+
+		if (p.preturiBilete != nullptr) {
+			this->preturiBilete = new float[p.nrReprezentatii];
+			for (int i = 0; i < p.nrReprezentatii; i++) {
+				this->preturiBilete[i] = p.preturiBilete[i];
+			}
+		}
+		else {
+			this->preturiBilete = nullptr;
+		}
+	}
+
+	void afisarePiesa() {
+		cout << endl << "Cod piesa: " << this->codPiesa;
+		cout << endl << "Titlu: " << this->titlu;
+		cout << endl << "Nr reprezentatii: " << this->nrReprezentatii;
+		cout << endl << "Gen: ";
+		if (this->gen == 1) {
+			cout << "COMEDIE";
+		}
+		else if (this->gen == 2) {
+			cout << "DRAMA";
+		}
+		else {
+			cout << "MUSICAL";
+		}
+
+		if (this->nrReprezentatii > 0) {
+			cout << endl << "Preturi bilete: ";
+			for (int i = 0; i < this->nrReprezentatii - 1; i++) {
+				cout << this->preturiBilete[i] << ", ";
+			}
+			cout << this->preturiBilete[this->nrReprezentatii - 1] << ".";
+		}
+	}
+
+	int getNrReprezentatii() {
+		return this->nrReprezentatii;
+	}
+
+	void setNrReprezentatii(int nrNou) {
+		if (nrNou >= 0) {
+			this->nrReprezentatii = nrNou;
+		}
+		else {
+			throw "Valoare negativa";
+		}
+	}
+
+	float* getPreturiBilete() {
+		float* copie = new float[this->nrReprezentatii];
+		for (int i = 0; i < this->nrReprezentatii; i++) {
+			copie[i] = this->preturiBilete[i];
+		}
+		return copie;
+	}
+
+	void setPreturiBilete(float* preturiNoi, int nrNou) {
+		setNrReprezentatii(nrNou);
+
+		if (this->preturiBilete != nullptr) {
+			delete[] this->preturiBilete;
+		}
+
+		this->preturiBilete = new float[this->nrReprezentatii];
+		for (int i = 0; i < this->nrReprezentatii; i++) {
+			this->preturiBilete[i] = preturiNoi[i];
+		}
+	}
+
+	~PiesaTeatru() {
+		if (this->preturiBilete != nullptr) {
+			delete[] this->preturiBilete;
+		}
+	}
+
+	bool operator<(const PiesaTeatru& p) {
+		return this->nrReprezentatii < p.nrReprezentatii;
+	}
+};
+
+int PiesaTeatru::nrPiese = 0;
+
+int main() {
+	PiesaTeatru p1;
+
+	float* preturi = new float[3] { 50, 75, 100 };
+	PiesaTeatru* p2 = new PiesaTeatru(10, "Noaptea lui Helver", DRAMA, 3, preturi);
+	p2->afisarePiesa();
+
+	float* preturiComedie = new float[4] { 40, 45, 50, 60 };
+	PiesaTeatru p4(20, "Presul", COMEDIE, 4, preturiComedie);
+	p4.afisarePiesa();
+
+	PiesaTeatru p3 = *p2;
+	p1 = *p2;
+
+	try {
+		float* preturiNoi = new float[2] { 80, 90 };
+		p1.setPreturiBilete(preturiNoi, 2);
+		delete[] preturiNoi;
+
+		p1.setNrReprezentatii(-3);
+	}
+	catch (const char* mesaj) {
+		cout << endl << mesaj;
+	}
+
+	cout << endl << "Total piese: " << PiesaTeatru::nrPiese;
+
+	if (*p2 < p4) {
+		cout << endl << "Piesa 'Noaptea lui Helver' are mai putine reprezentatii decat comedia!";
+	}
+	else {
+		cout << endl << "Comedia are mai putine reprezentatii!";
+	}
+
+	delete[] preturi;
+	delete[] preturiComedie;
+	delete p2;
+}

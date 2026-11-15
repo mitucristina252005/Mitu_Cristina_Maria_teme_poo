@@ -1,0 +1,260 @@
+#include<iostream>
+#include<string>
+
+using namespace std;
+
+enum TipSuport { CD = 1, VINYL = 2 };
+
+class MagazinMuzica {
+private:
+	const int id;
+	float valoareStoc;
+	string denumire;
+	TipSuport suport;
+	int nrAlbume;
+	int* stocuri;
+
+public:
+	static int nrMagazine;
+
+	MagazinMuzica() :id(++nrMagazine) {
+		this->denumire = "Anonim";
+		this->valoareStoc = 0;
+		this->suport = CD;
+		this->nrAlbume = 0;
+		this->stocuri = nullptr;
+	}
+
+	MagazinMuzica(int id, float valoareStoc, string denumire, TipSuport suport, int nrAlbume, int* stocuri) :id(id) {
+		this->denumire = denumire;
+		this->valoareStoc = valoareStoc;
+		this->suport = suport;
+		this->nrAlbume = nrAlbume;
+		this->stocuri = new int[nrAlbume];
+		for (int i = 0; i < nrAlbume; i++) {
+			this->stocuri[i] = stocuri[i];
+		}
+		nrMagazine++;
+	}
+
+	MagazinMuzica(const MagazinMuzica& m) :id(++nrMagazine) {
+		this->denumire = m.denumire;
+		this->valoareStoc = m.valoareStoc;
+		this->suport = m.suport;
+		this->nrAlbume = m.nrAlbume;
+
+		if (m.stocuri != nullptr) {
+			this->stocuri = new int[m.nrAlbume];
+			for (int i = 0; i < m.nrAlbume; i++) {
+				this->stocuri[i] = m.stocuri[i];
+			}
+		}
+		else
+			this->stocuri = nullptr;
+	}
+
+	void operator=(const MagazinMuzica& m) {
+		this->denumire = m.denumire;
+		this->valoareStoc = m.valoareStoc;
+		this->suport = m.suport;
+		this->nrAlbume = m.nrAlbume;
+
+		if (this->stocuri != nullptr) {
+			delete[] this->stocuri;
+			this->stocuri = nullptr;
+		}
+
+		if (m.stocuri != nullptr) {
+			this->stocuri = new int[m.nrAlbume];
+			for (int i = 0; i < m.nrAlbume; i++) {
+				this->stocuri[i] = m.stocuri[i];
+			}
+		}
+		else
+			this->stocuri = nullptr;
+	}
+
+	void afisare() {
+		cout << endl << "Id: " << this->id;
+		cout << endl << "Denumire: " << this->denumire;
+		cout << endl << "Valoare stoc: " << this->valoareStoc;
+		cout << endl << "Nr albume: " << this->nrAlbume;
+		cout << endl << "Suport: ";
+		if (this->suport == 1)
+			cout << "CD";
+		else
+			cout << "VINYL";
+
+		if (this->nrAlbume > 0) {
+			cout << endl << "Stocuri albume: ";
+			for (int i = 0; i < this->nrAlbume - 1; i++) {
+				cout << this->stocuri[i] << ", ";
+			}
+			cout << this->stocuri[this->nrAlbume - 1] << ".";
+		}
+	}
+
+	int getNrAlbume() {
+		return this->nrAlbume;
+	}
+
+	void setNrAlbume(int nrNou) {
+		if (nrNou >= 0)
+			this->nrAlbume = nrNou;
+		else
+			throw "Nr negativ";
+	}
+
+	int* getStocuri() {
+		int* copie = new int[this->nrAlbume];
+		for (int i = 0; i < this->nrAlbume; i++) {
+			copie[i] = this->stocuri[i];
+		}
+		return copie;
+	}
+
+	void setStocuri(int* v, int nr) {
+		setNrAlbume(nr);
+		if (this->stocuri != nullptr) {
+			delete[] this->stocuri;
+		}
+		this->stocuri = new int[this->nrAlbume];
+		for (int i = 0; i < this->nrAlbume; i++) {
+			this->stocuri[i] = v[i];
+		}
+		delete[] v;
+	}
+
+	~MagazinMuzica() {
+		if (this->stocuri != nullptr)
+			delete[] this->stocuri;
+	}
+
+	bool operator<(const MagazinMuzica& m) {
+		return this->nrAlbume < m.nrAlbume;
+	}
+
+	void operator+=(float val) {
+		this->valoareStoc += val;
+	}
+
+	bool operator!() {
+		return this->valoareStoc > 0;
+	}
+
+	float operator()(float bonus) {
+		return this->valoareStoc + bonus;
+	}
+
+	int& operator[](int index) {
+		if (index >= 0 && index < this->nrAlbume)
+			return this->stocuri[index];
+		else
+			throw exception();
+	}
+
+	friend void operator<<(ostream& out, MagazinMuzica m) {
+		out << endl << "Id: " << m.id;
+		out << endl << "Denumire: " << m.denumire;
+		out << endl << "Valoare stoc: " << m.valoareStoc;
+		out << endl << "Suport: ";
+		if (m.suport == CD) out << "CD";
+		if (m.suport == VINYL) out << "VINYL";
+		out << endl << "Nr albume: " << m.nrAlbume;
+		if (m.stocuri != nullptr) {
+			out << endl << "Stocuri: ";
+			for (int i = 0; i < m.nrAlbume - 1; i++) {
+				out << m.stocuri[i] << " buc, ";
+			}
+			out << m.stocuri[m.nrAlbume - 1] << " buc.";
+		}
+	}
+
+	friend void operator>>(istream& in, MagazinMuzica& m);
+
+	
+	MagazinMuzica operator++(int) {
+		MagazinMuzica aux = *this;
+		this->valoareStoc++;
+		return aux;
+	}
+
+	
+	MagazinMuzica operator++() {
+		this->valoareStoc++;
+		return *this;
+	}
+
+	explicit operator int() {
+		return this->nrAlbume;
+	}
+};
+
+int MagazinMuzica::nrMagazine = 0;
+
+void operator>>(istream& in, MagazinMuzica& m) {
+	cout << endl << "Valoare stoc: ";
+	in >> m.valoareStoc;
+	cout << endl << "Denumire: ";
+	in >> m.denumire;
+	cout << endl << "Suport (1-CD, 2-VINYL): ";
+	int s;
+	in >> s;
+	if (s == 1) m.suport = CD;
+	if (s == 2) m.suport = VINYL;
+
+	cout << endl << "Nr albume: ";
+	in >> m.nrAlbume;
+
+	if (m.stocuri != nullptr) {
+		delete[] m.stocuri;
+		m.stocuri = nullptr;
+	}
+
+	m.stocuri = new int[m.nrAlbume];
+	for (int i = 0; i < m.nrAlbume; i++) {
+		cout << endl << "stoc[" << i << "]: ";
+		in >> m.stocuri[i];
+	}
+}
+
+int main() {
+	int* v1 = new int[2] { 20, 35 };
+	MagazinMuzica m1(1, 1500, "BazaarDeMuzica", CD, 2, v1);
+
+	m1 += 300;
+
+	if (!m1)
+		cout << endl << "Are stoc";
+	else
+		cout << endl << "Nu are stoc";
+
+	cout << endl << m1(100);
+
+	MagazinMuzica copie1 = m1++;
+	MagazinMuzica copie2 = ++m1;
+
+	
+	cout << m1;
+
+	int* v2 = new int[3] { 10, 5, 14 };
+	MagazinMuzica* m2 = new MagazinMuzica(2, 2800, "RockShop", VINYL, 3, v2);
+	
+	
+	m2->afisare();
+
+	if (m1 < *m2)
+		cout << endl << "Primul magazin are mai putine albume";
+	else
+		cout << endl << "Al doilea magazin are mai putine albume";
+
+	(*m2)[0] = 8;
+	cout << endl << (*m2)[0];
+
+	cout << endl << "Nr magazine: " << MagazinMuzica::nrMagazine;
+	cout << endl << (int)(*m2);
+
+	delete[] v1;
+	delete[] v2;
+	delete m2;
+}

@@ -1,0 +1,161 @@
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+class Avion {
+private:
+	const int id;
+	string companie;
+	int nrZboruri;
+	int* durataZboruri;
+
+public:
+	Avion() : id(0) {
+		this->companie = "Anonima";
+		this->nrZboruri = 0;
+		this->durataZboruri = nullptr;
+	}
+
+	Avion(int idPrimit, string companie, int nrZboruri, int* durate) : id(idPrimit) {
+		this->companie = companie;
+		this->nrZboruri = nrZboruri;
+		
+		if (nrZboruri > 0 && durate != nullptr) {
+			this->durataZboruri = new int[nrZboruri];
+			for (int i = 0; i < nrZboruri; i++) {
+				this->durataZboruri[i] = durate[i];
+			}
+		}
+		else {
+			this->durataZboruri = nullptr;
+		}
+	}
+
+	Avion(const Avion& a) : id(a.id) {
+		this->companie = a.companie;
+		this->nrZboruri = a.nrZboruri;
+
+		if (a.durataZboruri != nullptr) {
+			this->durataZboruri = new int[a.nrZboruri];
+			for (int i = 0; i < a.nrZboruri; i++) {
+				this->durataZboruri[i] = a.durataZboruri[i];
+			}
+		}
+		else {
+			this->durataZboruri = nullptr;
+		}
+	}
+
+	void operator=(const Avion& a) {
+		this->companie = a.companie;
+		this->nrZboruri = a.nrZboruri;
+
+		if (this->durataZboruri != nullptr) {
+			delete[] this->durataZboruri;
+		}
+
+		if (a.durataZboruri != nullptr) {
+			this->durataZboruri = new int[a.nrZboruri];
+			for (int i = 0; i < a.nrZboruri; i++) {
+				this->durataZboruri[i] = a.durataZboruri[i];
+			}
+		}
+		else {
+			this->durataZboruri = nullptr;
+		}
+	}
+
+	~Avion() {
+		if (this->durataZboruri != nullptr) {
+			delete[] this->durataZboruri;
+		}
+	}
+
+	string getCompanie() {
+		return this->companie;
+	}
+
+	void setCompanie(string c) {
+		this->companie = c;
+	}
+
+	int* getDurataZboruri() {
+		return this->durataZboruri;
+	}
+
+	void setDurataZboruri(int* vectorNou, int nrNou) {
+		if (this->durataZboruri != nullptr) {
+			delete[] this->durataZboruri;
+		}
+		this->nrZboruri = nrNou;
+		this->durataZboruri = new int[nrNou];
+		for (int i = 0; i < nrNou; i++) {
+			this->durataZboruri[i] = vectorNou[i];
+		}
+	}
+
+	void operator+=(int durataNoua) {
+		int* aux = new int[this->nrZboruri + 1];
+		for (int i = 0; i < this->nrZboruri; i++) {
+			aux[i] = this->durataZboruri[i];
+		}
+		aux[this->nrZboruri] = durataNoua;
+
+		if (this->durataZboruri != nullptr) {
+			delete[] this->durataZboruri;
+		}
+
+		this->durataZboruri = aux;
+		this->nrZboruri++;
+	}
+
+	int& operator[](int i) {
+		if (i >= 0 && i < this->nrZboruri) {
+			return this->durataZboruri[i];
+		}
+		return this->durataZboruri[0];
+	}
+
+	bool operator<(Avion a) {
+		return this->nrZboruri < a.nrZboruri;
+	}
+
+	friend void operator<<(ostream& out, Avion a) {
+		out << "\nAvion ID: " << a.id;
+		out << "\nCompanie: " << a.companie;
+		out << "\nNr zboruri: " << a.nrZboruri;
+		out << "\nDurate (min): ";
+		for (int i = 0; i < a.nrZboruri; i++) {
+			out << a.durataZboruri[i] << " ";
+		}
+		out << endl;
+	}
+};
+
+int main() {
+	Avion a1;
+	cout << a1;
+
+	int v[3] = { 120, 95, 180 };
+	Avion a2(10, "Tarom", 3, v);
+	cout << a2;
+
+	a2 += 60;
+	cout << a2;
+
+	a2[0] = 135;
+	cout << "\nPrimul zbor modificat: " << a2[0] << " minute\n";
+
+	Avion a3 = a2;
+	a1 = a3;
+
+	if (a1 < a2) {
+		cout << "\na1 are mai putine zboruri\n";
+	}
+	else {
+		cout << "\nAu acelasi numar de zboruri (sau a1 are mai multe)\n";
+	}
+
+	return 0;
+}

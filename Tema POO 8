@@ -1,0 +1,236 @@
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+class Eroare : public exception {
+private:
+	string msg;
+public:
+	Eroare(string m) {
+		this->msg = m;
+	}
+	const char* what() const noexcept override {
+		return this->msg.c_str();
+	}
+};
+
+class Preparat {
+protected:
+	const int id;
+	string nume;
+	float pret;
+	int gr;
+
+public:
+	static const float MIN_PRET;
+	static int nr;
+
+	Preparat() : id(++nr) {
+		this->nume = "Ciorba";
+		this->pret = 25;
+		this->gr = 400;
+	}
+
+	Preparat(string n, float p, int g) : id(++nr) {
+		if (p < MIN_PRET) {
+			throw Eroare("Pret prea mic!");
+		}
+		if (g <= 0) {
+			throw Eroare("Gramaj invalid!");
+		}
+		this->nume = n;
+		this->pret = p;
+		this->gr = g;
+	}
+
+	virtual void afis() {
+		cout << "\nID: " << this->id;
+		cout << "\nNume: " << this->nume;
+		cout << "\nGramaj: " << this->gr << "g";
+		cout << "\nPret: " << this->pret << " lei";
+	}
+
+	float getPret() {
+		return this->pret;
+	}
+
+	virtual ~Preparat() {
+	}
+
+	virtual float calcKcal() = 0;
+};
+
+const float Preparat::MIN_PRET = 5;
+int Preparat::nr = 0;
+
+class Pizza : public Preparat {
+private:
+	int dim;
+	int kcal100;
+	int nrIng;
+	string* ing;
+
+public:
+	Pizza() : Preparat() {
+		this->nume = "Margherita";
+		this->dim = 32;
+		this->kcal100 = 250;
+		this->nrIng = 0;
+		this->ing = nullptr;
+	}
+
+	Pizza(string n, float p, int g, int d, int k, int ni, string* v)
+		: Preparat(n, p, g) {
+		this->dim = d;
+		this->kcal100 = k;
+		this->nrIng = ni;
+		if (ni > 0 && v != nullptr) {
+			this->ing = new string[ni];
+			for (int i = 0; i < ni; i++) {
+				this->ing[i] = v[i];
+			}
+		}
+		else {
+			this->ing = nullptr;
+		}
+	}
+
+	Pizza(const Pizza& p) : Preparat(p) {
+		this->dim = p.dim;
+		this->kcal100 = p.kcal100;
+		this->nrIng = p.nrIng;
+		if (p.ing != nullptr) {
+			this->ing = new string[p.nrIng];
+			for (int i = 0; i < p.nrIng; i++) {
+				this->ing[i] = p.ing[i];
+			}
+		}
+		else {
+			this->ing = nullptr;
+		}
+	}
+
+	~Pizza() {
+		if (this->ing != nullptr) {
+			delete[] this->ing;
+		}
+	}
+
+	void afis() override {
+		Preparat::afis();
+		cout << "\nDiametru: " << this->dim << " cm";
+		cout << "\nKcal: " << calcKcal();
+		if (this->nrIng > 0 && this->ing != nullptr) {
+			cout << "\nIngrediente: ";
+			for (int i = 0; i < this->nrIng; i++) {
+				cout << this->ing[i] << (i < this->nrIng - 1 ? ", " : "");
+			}
+		}
+	}
+
+	float calcKcal() override {
+		return (this->gr / 100.0) * this->kcal100;
+	}
+};
+
+class Bautura : public Preparat {
+private:
+	bool alcool;
+	float alc;
+
+public:
+	Bautura() : Preparat() {
+		this->nume = "Limonada";
+		this->pret = 18;
+		this->gr = 350;
+		this->alcool = false;
+		this->alc = 0;
+	}
+
+	Bautura(string n, float p, int ml, bool a, float proc)
+		: Preparat(n, p, ml) {
+		this->alcool = a;
+		this->alc = a ? proc : 0;
+	}
+
+	void afis() override {
+		Preparat::afis();
+		if (this->alcool) {
+			cout << "\nAlcool: " << this->alc << "%";
+		}
+		else {
+			cout << "\nFara alcool";
+		}
+		cout << "\nKcal: " << calcKcal();
+	}
+
+	float calcKcal() override {
+		if (this->alcool) {
+			return this->gr * 0.7;
+		}
+		return this->gr * 0.3;
+	}
+};
+
+class IBucatarie {
+public:
+	virtual float calcNota(Preparat** v, int n) = 0;
+	virtual float bacsis(float tot) = 0;
+	virtual void bon(Preparat** v, int n) = 0;
+};
+
+class Ospatar : public IBucatarie {
+private:
+	string nume;
+public:
+	Ospatar(string n) {
+		this->nume = n;
+	}
+
+	float calcNota(Preparat** v, int n) override {
+		float s = 0;
+		for (int i = 0; i < n; i++) {
+			s += v[i]->getPret();
+		}
+		return s;
+	}
+
+	float bacsis(float tot) override {
+		return tot + (tot * 0.1);
+	}
+
+	void bon(Preparat** v, int n) override {
+		cout << "\n=== BON (Ospatar: " << this->nume << ") ===";
+		for (int i = 0; i < n; i++) {
+			v[i]->afis();
+			cout << "\n--------------------------";
+		}
+		float tot = calcNota(v, n);
+		cout << "\nSubtotal: " << tot << " lei";
+		cout << "\nTotal (+10%): " << bacsis(tot) << " lei\n";
+	}
+};
+
+int main() {
+	string v1[3] = { "Mozzarella", "Sos rosii", "Sunca" };
+	string v2[4] = { "Mozzarella", "Salam", "Ardei", "Masline" };
+
+	Preparat* cmd[4];
+	cmd[0] = new Pizza("Prosciutto", 42, 450, 32, 260, 3, v1);
+	cmd[1] = new Pizza("Diavola", 46, 480, 32, 290, 4, v2);
+	cmd[2] = new Bautura("Bere", 22, 400, true, 5.5);
+	cmd[3] = new Bautura();
+
+	IBucatarie* osp = new Ospatar("Andrei");
+	osp->bon(cmd, 4);
+
+	for (int i = 0; i < 4; i++) {
+		delete cmd[i];
+	}
+	delete osp;
+
+	cout << "\nTotal preparate: " << Preparat::nr << endl;
+
+	return 0;
+}
